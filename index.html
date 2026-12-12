@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mondlabor – Warum nimmt der Mond zu und ab?</title>
+  <meta name="description" content="Ein interaktives Experiment zu den Mondphasen für Klasse 5 und 6.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --space: #0a101d;
+      --panel: #101a2b;
+      --edge: #2a3d54;
+      --ink: #edf2fb;
+      --dim: #a6b8cf;
+      --amber: #ffce86;
+      --blue: #90d9f7;
+      --green: #a3ead2;
+      --max: 76rem;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: 1rem; }
+    body { margin: 0; color: var(--ink); background: radial-gradient(ellipse at 76% -6%, #20283e 0%, transparent 42rem), var(--space); font: 1rem/1.55 system-ui, sans-serif; }
+    .wrap { max-width: var(--max); margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2.5rem); }
+    [hidden] { display: none !important; }
+    a { color: var(--blue); text-underline-offset: .23em; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+    h1, h2, h3, p { margin: 0; }
+    .top { min-height: 4.1rem; border-bottom: 1px solid #29374e; display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+    .brand { display: flex; align-items: center; gap: .65rem; font-weight: 740; color: var(--ink); text-decoration: none; }
+    .mark { width: 1.24rem; height: 1.24rem; display: inline-block; border-radius: 50%; border: 1px solid var(--amber); box-shadow: inset -.38rem 0 var(--amber); }
+    .top-right { color: var(--dim); font-size: .82rem; }
+    .lead { padding-block: clamp(1.7rem, 4vw, 3.2rem) 1.15rem; }
+    .kicker { color: var(--amber); font-size: .74rem; font-weight: 760; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: .35rem 0 .45rem; font: 500 clamp(2.35rem, 6vw, 5rem)/1.04 Georgia, serif; letter-spacing: -.055em; }
+    .lead > p:last-child { color: var(--dim); max-width: 62ch; }
+    .lab { border: 1px solid var(--edge); border-radius: 1.3rem; overflow: hidden; background: #0c1525; box-shadow: 0 1.25rem 3.5rem #0005; }
+    .views { display: grid; grid-template-columns: 1.22fr 1fr; }
+    .view { min-width: 0; position: relative; }
+    .view + .view { border-left: 1px solid var(--edge); }
+    .view-title { position: absolute; z-index: 1; pointer-events: none; margin: .95rem 1.05rem 0; }
+    .view-title h2 { font-size: .96rem; font-weight: 750; }
+    .view-title span { color: var(--dim); font-size: .75rem; }
+    canvas { display: block; width: 100%; }
+    #orbit { aspect-ratio: 520 / 330; touch-action: none; cursor: grab; }
+    #orbit:active { cursor: grabbing; }
+    #orbit[data-locked="true"] { cursor: default; touch-action: auto; }
+    .sky-view { background: radial-gradient(ellipse at 50% 50%, #1b2941 0%, #0c1526 65%); display: grid; place-items: center; min-height: 14rem; }
+    .sky-view::before { content: ""; position: absolute; inset: 20% 5% 13%; pointer-events: none; background: radial-gradient(circle at 8% 30%, #a4c4efbb 0 1px, transparent 2px), radial-gradient(circle at 22% 68%, #a4c4ef75 0 1px, transparent 2px), radial-gradient(circle at 84% 26%, #d2e1ff80 0 1px, transparent 2px), radial-gradient(circle at 76% 74%, #91b6ee88 0 1px, transparent 2px), radial-gradient(circle at 91% 54%, #a4c4ef75 0 1px, transparent 2px); }
+    .moon-disc {
+      width: 41%; max-width: 14.8rem; aspect-ratio: 1;
+      margin-top: .5rem; border-radius: 50%;
+      box-shadow: 0 0 2.6rem #bed1fa20, 0 0 0 1px #85a0bd45;
+    }
+    .moon-readout { position: absolute; bottom: .8rem; inset-inline: .5rem; text-align: center; }
+    #phase-name { font: 500 clamp(1.15rem, 2.1vw, 1.55rem)/1.2 Georgia, serif; }
+    #lit-number { color: var(--dim); font-size: .82rem; }
+    .cover { display: grid; width: 38%; aspect-ratio: 1; place-items: center; border: 1px dashed #7b8ea955; border-radius: 50%; color: var(--amber); font: 2rem Georgia, serif; }
+    .controls { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .75rem 1rem; padding: 1rem 1.1rem; border-top: 1px solid var(--edge); background: #121e30; }
+    .range-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .2rem .75rem; color: var(--dim); font-size: .85rem; }
+    .range-line label { color: var(--ink); font-weight: 710; }
+    input[type="range"] { width: 100%; height: 1.4rem; margin: .45rem 0 0; accent-color: var(--amber); vertical-align: middle; }
+    .btn { border: 1px solid #4a637f; border-radius: .55rem; background: #17283e; color: var(--ink); min-height: 2.7rem; padding: .5rem .85rem; font-size: .88rem; font-weight: 680; }
+    .btn:hover { background: #223b55; }
+    .accent { border: 1px solid var(--amber); color: #172034; background: var(--amber); }
+    .accent:hover { background: #ffdfac; }
+    .mission-bar { display: flex; justify-content: space-between; align-items: center; gap: .65rem; padding: .7rem 1rem; border-top: 1px solid var(--edge); color: var(--dim); background: #121e30; font-size: .85rem; }
+    .milestones { grid-column: 1/-1; display: flex; align-items: stretch; gap: .45rem; flex-wrap: wrap; }
+    .milestones .btn { flex: 1 1 8rem; padding: .4rem .55rem; line-height: 1.25; min-height: 2.5rem; }
+    .milestones button[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); background: #302939; }
+    .task { margin-top: 1.1rem; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.1rem; }
+    .card { padding: clamp(1rem, 2.7vw, 1.55rem); border: 1px solid var(--edge); border-radius: 1rem; background: var(--panel); }
+    .card h2 { margin: .22rem 0 .55rem; font: 500 clamp(1.4rem, 3vw, 2rem)/1.14 Georgia, serif; }
+    .card p:not(.kicker) { color: var(--dim); font-size: .92rem; }
+    .card button { margin-top: .8rem; }
+    .quiz-options { display: grid; gap: .4rem; margin-top: .9rem; }
+    .quiz-options .btn { margin: 0; text-align: left; }
+    .quiz-options .btn[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
+    .quiz-options .btn:disabled { cursor: default; opacity: .8; }
+    .feedback { margin-top: .75rem; min-height: 1.2em; }
+    .card #feedback[data-result="correct"] { color: var(--green); }
+    .card #feedback[data-result="retry"] { color: var(--amber); }
+    .observe { display: grid; gap: .9rem; }
+    .observe details { border-top: 1px solid var(--edge); padding-top: .75rem; }
+    .observe summary, .credits summary { cursor: pointer; font-weight: 690; }
+    .observe details p, .credits details p { margin-top: .55rem; }
+    .credits { padding-block: 1.1rem 2.5rem; color: var(--dim); font-size: .84rem; }
+    .credits p { max-width: 77ch; }
+    .skip { position: fixed; top: .5rem; left: .5rem; transform: translateY(-180%); padding: .55rem .75rem; background: var(--space); z-index: 3; }
+    .skip:focus { transform: none; }
+    @media (max-width: 660px) {
+      .views, .task { grid-template-columns: 1fr; }
+      .view + .view { border-left: 0; border-top: 1px solid var(--edge); }
+      .sky-view { min-height: 16.5rem; }
+      .moon-disc { width: 37%; max-width: 11rem; margin-top: -.25rem; }
+      .cover { width: 32%; }
+      .controls { padding-inline: .75rem; }
+      .milestones .btn { flex-basis: 38%; }
+      .view-title { margin: .55rem .7rem 0; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#steuerung">Zum Experiment</a>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="#start"><span class="mark" aria-hidden="true"></span>Mondlabor</a>
+      <span class="top-right">Naturwissenschaften · Klasse 5–6</span>
+    </header>
+    <main id="start">
+      <section class="lead">
+        <p class="kicker">Sonne, Erde und Mond</p>
+        <h1>Warum nimmt der Mond zu und ab?</h1>
+        <p>Zieh den Mond auf seiner Bahn oder nutze den Regler. Vergleiche dabei die Ansicht aus dem All mit dem Blick von der Erde.</p>
+      </section>
+
+      <section class="lab" aria-label="Interaktives Mondphasenmodell">
+        <div class="views">
+          <div class="view">
+            <div class="view-title"><h2>Blick aus dem All</h2><span>Schematische Draufsicht</span></div>
+            <canvas id="orbit" width="1040" height="660" role="img" aria-label="Umlaufbahn des Mondes um die Erde. Sonnenlicht kommt von rechts."></canvas>
+          </div>
+          <div class="view sky-view">
+            <div class="view-title" style="inset: 0 auto auto 0"><h2>Blick von der Erde</h2><span>Schematische Ansicht · Nordhalbkugel</span></div>
+            <canvas class="moon-disc" id="moon" width="360" height="360" role="img" aria-label="Die sichtbare Mondphase"></canvas>
+            <div class="cover" id="moon-cover" hidden aria-hidden="true">?</div>
+            <div class="moon-readout">
+              <p id="phase-name"></p>
+              <p id="lit-number"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls" id="steuerung">
+          <div>
+            <div class="range-line"><label for="angle">Position auf der Mondbahn</label><output id="days" for="angle"></output></div>
+            <input id="angle" type="range" min="0" max="360" step="1" value="52">
+          </div>
+          <button type="button" class="btn accent" id="play" aria-pressed="false">▶ Abspielen</button>
+          <div class="milestones" aria-label="Zu einer Mondphase springen">
+            <button type="button" class="btn" data-angle="0" aria-pressed="false">Neumond</button>
+            <button type="button" class="btn" data-angle="90" aria-pressed="false">Zunehmender Halbmond</button>
+            <button type="button" class="btn" data-angle="180" aria-pressed="false">Vollmond</button>
+            <button type="button" class="btn" data-angle="270" aria-pressed="false">Abnehmender Halbmond</button>
+          </div>
+        </div>
+        <div class="mission-bar" id="mission-bar" hidden>
+          <span id="mission-day"></span>
+          <button type="button" class="btn" id="to-prediction">Zur Vorhersage ↓</button>
+        </div>
+      </section>
+
+      <div class="task">
+        <section class="card" aria-labelledby="mission-heading">
+          <p class="kicker" id="mission-count">Vorhersage</p>
+          <h2 id="mission-heading" tabindex="-1">Was siehst du von der Erde?</h2>
+          <p id="mission-text">Die Mondansicht wird verdeckt. Schau auf die Position des Mondes und das Sonnenlicht. Sage voraus, was du von der Erde sehen würdest.</p>
+          <button type="button" class="btn accent" id="mission-start">Experiment starten ↑</button>
+          <div class="quiz-options" id="answers" role="group" aria-labelledby="mission-text" hidden></div>
+          <p class="feedback" id="feedback" role="status"></p>
+          <div id="mission-actions" hidden>
+            <button type="button" class="btn accent" id="mission-next" hidden>Weiter</button>
+            <button type="button" class="btn" id="to-model">Modell ansehen ↑</button>
+            <button type="button" class="btn" id="mission-exit">Modell frei erkunden</button>
+          </div>
+        </section>
+
+        <section class="card observe" aria-labelledby="observe-heading">
+          <div>
+            <p class="kicker">Beobachten und erklären</p>
+            <h2 id="observe-heading">Was bleibt immer gleich?</h2>
+            <p>Halte bei zwei Positionen an. Zeige im Modell, wo die Sonne steht und welcher Teil des Mondes von der Erde aus hell aussieht.</p>
+          </div>
+          <details>
+            <summary>Erklärung aufklappen</summary>
+            <p>Die Sonne beleuchtet eine Hälfte des Mondes. Während der Mond um die Erde wandert, sehen wir unterschiedlich viel von dieser hellen Hälfte. So entstehen die Mondphasen.</p>
+          </details>
+          <details>
+            <summary>Und was ist mit dem Erdschatten?</summary>
+            <p>Nur bei einer Mondfinsternis gerät der Mond in den Erdschatten. Meist zieht er bei Vollmond darüber oder darunter vorbei, weil seine Bahn geneigt ist.</p>
+          </details>
+        </section>
+      </div>
+    </main>
+    <footer class="credits">
+      <details>
+        <summary>Modell und Quellen</summary>
+        <p>Größen und Abstände sind vereinfacht. Die Mondbahn ist nicht maßstabsgetreu, ihre Neigung fehlt in der Draufsicht. Das Modell zeigt deshalb keine Finsternisse. Die Mondoberfläche ist grafisch dargestellt. Ein Phasenzyklus von Neumond zu Neumond dauert im Mittel rund 29,5 Tage.</p>
+        <p><a href="https://science.nasa.gov/moon/moon-phases/">NASA · Moon Phases</a> · <a href="https://www.dlr.de/de/next/schule-und-ausbildung/lernmodule/erde-sonne-und-mond">DLR · Erde, Sonne und Mond</a></p>
+      </details>
+    </footer>
+  </div>
+  <noscript><p class="wrap">Aktiviere JavaScript in deinem Browser, um das Modell zu verwenden.</p></noscript>
+  <script>
+    const cycleDays = 29.53;
+    const degrees = Math.PI / 180;
+    const orbit = document.getElementById("orbit");
+    const sky = document.getElementById("moon");
+    const orbitContext = orbit.getContext("2d");
+    orbitContext.scale(2, 2);
+    const skyContext = sky.getContext("2d");
+    const moonRadius = sky.width / 2 - 1;
+    const image = skyContext.createImageData(sky.width, sky.height);
+    const marks = [...document.querySelectorAll("[data-angle]")];
+
+    const controls = {
+      range: document.getElementById("angle"),
+      days: document.getElementById("days"),
+      play: document.getElementById("play"),
+      phase: document.getElementById("phase-name"),
+      lit: document.getElementById("lit-number"),
+      cover: document.getElementById("moon-cover")
+    };
+
+    const missions = [
+      {
+        angle: 90,
+        question: "Was sehen wir von der Erde, wenn der Mond aus unserer Sicht seitlich zur Sonne steht?",
+        choices: ["Eine halb beleuchtete Scheibe", "Eine vollständig helle Scheibe", "Fast nur die dunkle Seite"],
+        answer: 0,
+        explain: "Genau. Unsere Blickrichtung steht quer zum Sonnenlicht. Von der Erde aus erscheint die Mondscheibe halb hell und halb dunkel.",
+        retry: "Schau auf die Linie von der Erde zum Mond. Das Sonnenlicht kommt quer zu dieser Blickrichtung. Wie viel von der beleuchteten Hälfte siehst du?"
+      },
+      {
+        angle: 180,
+        question: "Die Erde steht in der Draufsicht zwischen Sonne und Mond. Was sehen wir bei einem gewöhnlichen Vollmond?",
+        choices: ["Fast nur die dunkle Seite", "Eine vollständig helle Scheibe", "Eine schmale helle Sichel"],
+        answer: 1,
+        explain: "Genau. Die sonnenbeschienene Hälfte zeigt zur Erde. Bei einem normalen Vollmond zieht der Mond oberhalb oder unterhalb des Erdschattens vorbei.",
+        retry: "Die Erde liegt aus Sicht des Mondes in ungefähr derselben Richtung wie die Sonne. Welche Hälfte des Mondes ist uns zugewandt?"
+      },
+      {
+        angle: 315,
+        question: "Der Mond erscheint als schmale Sichel. Warum ist nur ein kleiner Teil seiner Scheibe hell?",
+        choices: ["Die Sonne beleuchtet nur eine kleine Fläche des Mondes.", "Die Erde wirft jede Nacht einen Schatten auf ihn.", "Wir sehen nur wenig von seiner sonnenbeschienenen Hälfte."],
+        answer: 2,
+        explain: "Richtig. Die Sonne beleuchtet weiterhin eine Hälfte des Mondes. Von der Erde aus sehen wir davon gerade nur einen schmalen Ausschnitt.",
+        retry: "Vergleiche im linken Modell die helle Hälfte mit der Blickrichtung von der Erde. Entscheidend ist, wie viel von dieser Hälfte zu uns zeigt."
+      }
+    ];
+
+    const lesson = {
+      count: document.getElementById("mission-count"),
+      heading: document.getElementById("mission-heading"),
+      text: document.getElementById("mission-text"),
+      start: document.getElementById("mission-start"),
+      choices: document.getElementById("answers"),
+      feedback: document.getElementById("feedback"),
+      actions: document.getElementById("mission-actions"),
+      next: document.getElementById("mission-next"),
+      exit: document.getElementById("mission-exit")
+    };
+
+    let angle = Number(controls.range.value);
+    let running = false;
+    let animationRequest = 0;
+    let lastFrame = 0;
+    let dragging = false;
+    let missionIndex = -1;
+    let revealed = false;
+
+    const centre = { x: 225, y: 170, radius: 99 };
+    const numberFormat = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
+    const stars = Array.from({ length: 122 }, (_, index) => {
+      const noise = seed => (Math.sin(seed * 78.233) * 43758.5453) % 1;
+      return [Math.abs(noise(index + 11)) * 520, Math.abs(noise(index + 169)) * 330, 0.3 + Math.abs(noise(index + 229)) * 0.7];
+    });
+
+    function phaseFor(position) {
+      const normalized = position % 360;
+      if (normalized === 0) return "Neumond";
+      if (normalized === 90) return "Zunehmender Halbmond";
+      if (normalized === 180) return "Vollmond";
+      if (normalized === 270) return "Abnehmender Halbmond";
+      if (normalized < 90) return "Zunehmende Sichel";
+      if (normalized < 180) return "Zunehmender Mond";
+      if (normalized < 270) return "Abnehmender Mond";
+      return "Abnehmende Sichel";
+    }
+
+    function litFraction(position) {
+      return (1 - Math.cos(position * degrees)) / 2;
+    }
+
+    function pointOnOrbit(position) {
+      return {
+        x: centre.x + centre.radius * Math.cos(position * degrees),
+        y: centre.y - centre.radius * Math.sin(position * degrees)
+      };
+    }
+
+    function circle(context, x, y, radius) {
+      context.beginPath();
+      context.arc(x, y, radius, 0, Math.PI * 2);
+    }
+
+    function arrow(context, x1, y1, x2, y2, colour) {
+      const heading = Math.atan2(y2 - y1, x2 - x1);
+      context.strokeStyle = colour;
+      context.lineWidth = 1.2;
+      context.beginPath();
+      context.moveTo(x1, y1);
+      context.lineTo(x2, y2);
+      context.lineTo(x2 - 6 * Math.cos(heading - .55), y2 - 6 * Math.sin(heading - .55));
+      context.moveTo(x2, y2);
+      context.lineTo(x2 - 6 * Math.cos(heading + .55), y2 - 6 * Math.sin(heading + .55));
+      context.stroke();
+    }
+
+    function drawOrbit(position) {
+      const c = orbitContext;
+      const background = c.createLinearGradient(0, 0, 520, 200);
+      background.addColorStop(0, "#0b1425");
+      background.addColorStop(1, "#171b2c");
+      c.fillStyle = background;
+      c.fillRect(0, 0, 520, 330);
+      for (const [x, y, brightness] of stars) {
+        c.fillStyle = "rgba(187,213,250," + (brightness * .42) + ")";
+        c.fillRect(x, y, brightness * 1.45, brightness * 1.45);
+      }
+      c.fillStyle = "#ffcf83";
+      c.font = "650 16px system-ui";
+      c.textAlign = "right";
+      c.fillText("Sonnenlicht", 494, 103);
+      for (const y of [125, 151, 177, 203, 229]) {
+        arrow(c, 495, y, 367, y, "#bf955b");
+      }
+
+      circle(c, centre.x, centre.y, centre.radius);
+      c.strokeStyle = "#66829f";
+      c.lineWidth = 1;
+      c.setLineDash([3, 5]);
+      c.stroke();
+      c.setLineDash([]);
+      for (let milestone = 0; milestone < 360; milestone += 45) {
+        const node = pointOnOrbit(milestone);
+        circle(c, node.x, node.y, 3);
+        c.fillStyle = "#7690ae";
+        c.fill();
+      }
+
+      const moonPoint = pointOnOrbit(position);
+      const dx = (moonPoint.x - centre.x) / centre.radius;
+      const dy = (moonPoint.y - centre.y) / centre.radius;
+      c.setLineDash([3, 4]);
+      arrow(c, centre.x + 37 * dx, centre.y + 37 * dy, moonPoint.x - 19 * dx, moonPoint.y - 19 * dy, "#91d4f1");
+      c.setLineDash([]);
+
+      c.save();
+      circle(c, centre.x, centre.y, 28);
+      c.clip();
+      const earthLight = c.createLinearGradient(centre.x - 28, centre.y, centre.x + 28, centre.y);
+      earthLight.addColorStop(0, "#243755");
+      earthLight.addColorStop(.42, "#345575");
+      earthLight.addColorStop(.51, "#347ca6");
+      earthLight.addColorStop(1, "#9cd6ea");
+      c.fillStyle = earthLight;
+      c.fillRect(centre.x - 28, centre.y - 28, 56, 56);
+      c.fillStyle = "#a3d4b8aa";
+      c.beginPath();
+      c.moveTo(219, 145); c.lineTo(234, 151); c.lineTo(232, 161); c.lineTo(243, 163);
+      c.lineTo(238, 175); c.lineTo(232, 173); c.lineTo(226, 186); c.lineTo(219, 176);
+      c.lineTo(220, 165); c.lineTo(213, 159); c.closePath();
+      c.moveTo(248, 177); c.lineTo(255, 183); c.lineTo(251, 193); c.lineTo(240, 191); c.lineTo(243, 184); c.closePath();
+      c.fill();
+      c.restore();
+      circle(c, centre.x, centre.y, 28);
+      c.strokeStyle = "#a5d3eb99";
+      c.stroke();
+
+      circle(c, moonPoint.x, moonPoint.y, 17);
+      c.strokeStyle = "#ffd08b70";
+      c.stroke();
+      circle(c, moonPoint.x, moonPoint.y, 12);
+      c.fillStyle = "#50627a";
+      c.fill();
+      c.beginPath();
+      c.arc(moonPoint.x, moonPoint.y, 12, -Math.PI / 2, Math.PI / 2);
+      c.closePath();
+      c.fillStyle = "#ffe1aa";
+      c.fill();
+      c.font = "650 16px system-ui";
+      c.textAlign = "center";
+      c.fillStyle = "#ecf4ff";
+      c.fillText("Erde", centre.x, centre.y + 46);
+      c.fillText("Mond", moonPoint.x, moonPoint.y + (dy > .6 ? 34 : -23));
+
+      c.textAlign = "left";
+      c.fillStyle = "#a6b8cf";
+      c.font = "13px system-ui";
+      c.fillText("Blickrichtung: Erde → Mond", 16, 313);
+    }
+
+    // A procedural texture gives the disc depth. Lighting is calculated independently of the texture.
+    const samples = [];
+    function prepareTexture() {
+      const craters = [
+        [-.37, -.47, .28, .27], [-.10, -.31, .22, .18], [.31, -.33, .24, .26],
+        [.42, -.13, .14, .21], [-.42, .12, .17, .18], [.2, .28, .12, .13],
+        [.04, .52, .085, .12], [-.23, .42, .075, .13], [.49, -.48, .07, .16]
+      ];
+      for (let y = 0; y < sky.height; y++) {
+        for (let x = 0; x < sky.width; x++) {
+          const nx = (x + .5 - sky.width / 2) / moonRadius;
+          const ny = (y + .5 - sky.height / 2) / moonRadius;
+          const squared = nx * nx + ny * ny;
+          if (squared >= 1) continue;
+          let albedo = .87 + Math.sin(nx * 19 + Math.sin(ny * 13)) * .044
+            + Math.sin(nx * 63 + ny * 29) * .022 + Math.sin(nx * 139 + ny * 207) * .017;
+          for (const [cx, cy, radius, depth] of craters) {
+            const distance = Math.hypot(nx - cx, ny - cy) / radius;
+            albedo -= depth * Math.exp(-distance * distance * 1.55);
+            albedo += .055 * Math.exp(-Math.pow((distance - 1) * 5, 2));
+          }
+          samples.push([(y * sky.width + x) * 4, nx, Math.sqrt(1 - squared), albedo]);
+        }
+      }
+    }
+
+    // Dot product between the surface normal and the direction towards the Sun.
+    function drawMoon(position) {
+      const sunX = Math.sin(position * degrees);
+      const sunZ = -Math.cos(position * degrees);
+      const pixels = image.data;
+      for (const [pixel, nx, nz, albedo] of samples) {
+        const illumination = sunX * nx + sunZ * nz;
+        const light = illumination > 0 ? 50 + 198 * Math.pow(illumination, .28) : 11 + 12 * nz;
+        pixels[pixel] = light * albedo * 1.05;
+        pixels[pixel + 1] = light * albedo * 1.015;
+        pixels[pixel + 2] = light * albedo * (illumination > 0 ? .92 : 1.28);
+        pixels[pixel + 3] = 255;
+      }
+      skyContext.putImageData(image, 0, 0);
+    }
+
+    function percentFor(position) {
+      const percent = litFraction(position) * 100;
+      if (percent > 0 && percent < 1) return "weniger als 1";
+      if (percent > 99 && percent < 100) return "mehr als 99";
+      return String(Math.round(percent));
+    }
+
+    function render() {
+      const masked = missionIndex >= 0 && !revealed;
+      const name = phaseFor(angle);
+      const percent = percentFor(angle);
+      drawOrbit(angle);
+      if (!masked) drawMoon(angle);
+      sky.hidden = masked;
+      controls.cover.hidden = !masked;
+      controls.phase.textContent = masked ? "Ansicht verdeckt" : name;
+      controls.lit.textContent = masked ? "Was erwartest du?" : percent + " % der sichtbaren Scheibe beleuchtet";
+      controls.days.textContent = "Tag " + numberFormat.format(angle / 360 * cycleDays);
+      document.getElementById("mission-day").textContent = controls.days.textContent;
+      controls.range.value = angle;
+      controls.range.setAttribute("aria-valuetext", masked ? controls.days.textContent : controls.days.textContent + ", " + name);
+      orbit.setAttribute("aria-label", "Mondbahn bei " + controls.days.textContent + ". Sonnenlicht kommt von rechts; der Pfeil zeigt von der Erde zum Mond.");
+      sky.setAttribute("aria-label", name + ", " + percent + " Prozent der sichtbaren Scheibe beleuchtet");
+      for (const button of marks) {
+        button.setAttribute("aria-pressed", String(angle % 360 === Number(button.dataset.angle)));
+      }
+    }
+
+    function setAngle(value) {
+      angle = Math.max(0, Math.min(360, Math.round(value)));
+      render();
+    }
+
+    function stopPlayback() {
+      running = false;
+      cancelAnimationFrame(animationRequest);
+      controls.play.setAttribute("aria-pressed", "false");
+      controls.play.textContent = "▶ Abspielen";
+    }
+
+    function frame(time) {
+      if (!running) return;
+      if (!lastFrame) lastFrame = time;
+      const delta = Math.floor((time - lastFrame) / 42);
+      if (delta > 0) {
+        setAngle((angle + delta) % 360);
+        lastFrame += delta * 42;
+      }
+      animationRequest = requestAnimationFrame(frame);
+    }
+
+    controls.play.addEventListener("click", () => {
+      if (running) {
+        stopPlayback();
+      } else {
+        running = true;
+        lastFrame = 0;
+        controls.play.setAttribute("aria-pressed", "true");
+        controls.play.textContent = "Ⅱ Pause";
+        animationRequest = requestAnimationFrame(frame);
+      }
+    });
+    controls.range.addEventListener("input", () => {
+      stopPlayback();
+      setAngle(Number(controls.range.value));
+    });
+    for (const button of marks) {
+      button.addEventListener("click", () => {
+        stopPlayback();
+        setAngle(Number(button.dataset.angle));
+      });
+    }
+
+    function followPointer(event, starting = false) {
+      if (missionIndex >= 0) return;
+      const bounds = orbit.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) * 520 / bounds.width - centre.x;
+      const y = centre.y - (event.clientY - bounds.top) * 330 / bounds.height;
+      if (starting && Math.abs(Math.hypot(x, y) - centre.radius) > 46) return;
+      if (Math.hypot(x, y) < 14) return;
+      if (starting) {
+        stopPlayback();
+        dragging = true;
+        orbit.setPointerCapture(event.pointerId);
+      }
+      setAngle((Math.atan2(y, x) / degrees + 360) % 360);
+    }
+    orbit.addEventListener("pointerdown", event => followPointer(event, true));
+    orbit.addEventListener("pointermove", event => { if (dragging) followPointer(event); });
+    orbit.addEventListener("lostpointercapture", () => { dragging = false; });
+
+    function lockModel(locked) {
+      orbit.setAttribute("data-locked", String(locked));
+      controls.range.disabled = locked;
+      controls.play.disabled = locked;
+      for (const button of marks) button.disabled = locked;
+      document.getElementById("steuerung").hidden = locked;
+      document.getElementById("mission-bar").hidden = !locked;
+    }
+
+    function clearFeedback() {
+      lesson.feedback.textContent = "";
+      delete lesson.feedback.dataset.result;
+    }
+
+    function showModel() {
+      document.querySelector(".lab").scrollIntoView({ block: "start" });
+      document.getElementById("to-prediction").focus({ preventScroll: true });
+    }
+
+    function openMission(index) {
+      stopPlayback();
+      dragging = false;
+      missionIndex = index;
+      revealed = false;
+      const mission = missions[index];
+      lockModel(true);
+      lesson.count.textContent = "Aufgabe " + (index + 1) + " von " + missions.length;
+      lesson.heading.textContent = "Was siehst du von der Erde?";
+      lesson.text.textContent = mission.question;
+      lesson.start.hidden = true;
+      lesson.choices.hidden = false;
+      lesson.actions.hidden = false;
+      lesson.next.hidden = true;
+      clearFeedback();
+      lesson.choices.replaceChildren();
+      mission.choices.forEach((text, choice) => {
+        const button = document.createElement("button");
+        button.className = "btn";
+        button.type = "button";
+        button.textContent = text;
+        button.setAttribute("aria-pressed", "false");
+        button.addEventListener("click", () => answerMission(choice));
+        lesson.choices.append(button);
+      });
+      setAngle(mission.angle);
+      showModel();
+    }
+
+    function answerMission(choice) {
+      const mission = missions[missionIndex];
+      revealed = choice === mission.answer;
+      for (const [index, button] of [...lesson.choices.children].entries()) {
+        button.setAttribute("aria-pressed", String(index === choice));
+        if (revealed && index !== choice) button.disabled = true;
+      }
+      lesson.feedback.textContent = revealed ? mission.explain : mission.retry;
+      lesson.feedback.dataset.result = revealed ? "correct" : "retry";
+      lesson.next.hidden = !revealed;
+      lesson.next.textContent = missionIndex === missions.length - 1 ? "Abschließen" : "Nächste Vorhersage";
+      render();
+    }
+
+    function exitMission(completed) {
+      missionIndex = -1;
+      lockModel(false);
+      lesson.count.textContent = completed ? "Experiment abgeschlossen" : "Vorhersage";
+      lesson.heading.textContent = completed ? "Kannst du die Mondphasen erklären?" : "Was siehst du von der Erde?";
+      lesson.text.textContent = completed
+        ? "Zeige jemandem mit dem Modell zwei Mondphasen. Erkläre dabei, was die Sonne beleuchtet und welcher Teil davon von der Erde aus sichtbar ist."
+        : "Die Mondansicht wird verdeckt. Schau auf die Position des Mondes und das Sonnenlicht. Sage voraus, was du von der Erde sehen würdest.";
+      lesson.start.textContent = completed ? "Experiment wiederholen" : "Experiment starten ↑";
+      lesson.start.hidden = false;
+      lesson.choices.hidden = true;
+      lesson.actions.hidden = true;
+      clearFeedback();
+      render();
+      lesson.heading.focus();
+    }
+
+    lesson.start.addEventListener("click", () => openMission(0));
+    document.getElementById("to-model").addEventListener("click", showModel);
+    document.getElementById("to-prediction").addEventListener("click", () => lesson.heading.focus());
+    lesson.exit.addEventListener("click", () => exitMission(false));
+    lesson.next.addEventListener("click", () => {
+      if (missionIndex + 1 < missions.length) openMission(missionIndex + 1);
+      else exitMission(true);
+    });
+
+    prepareTexture();
+    render();
+  </script>
+</body>
+</html>
